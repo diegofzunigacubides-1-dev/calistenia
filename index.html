@@ -12,7 +12,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -113,7 +112,7 @@ details p.err{color:var(--muted)}
 .run .cta{min-height:64px;font-size:19px}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px}
 .stepper button{width:56px;height:56px;border-radius:50%;background:var(--panel2);border:1.5px solid var(--line);font-size:26px;font-weight:600}
-.stepper b{font-family:var(--display);font-size:44px;min-width:70px;font-variant-numeric:tabular-nums}
+.stepper b{font-family:var(--display);font-size:44px;width:84px;min-width:84px;text-align:center;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .how{text-align:left;width:100%}
 .how .card{padding:10px 14px}
 .paused{color:var(--accent-t);font-weight:600}
@@ -352,6 +351,23 @@ html[data-theme=light] .dial{background:radial-gradient(circle at 50% 30%,#fff,#
 html[data-theme=light] .rtop .ghost{background:linear-gradient(180deg,#fff,#f6f3ee);border-color:#e2ddd3}
 html[data-theme=light] .run{background:radial-gradient(90% 38% at 50% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%)}
 html[data-theme=light] .ov{background:rgba(40,32,20,.45)}
+
+/* teclado de peso */
+.kgbtn{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--line) 85%,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 85%,#fff),var(--panel2));font-weight:600;font-variant-numeric:tabular-nums;font-size:16px}
+.kgbtn i{font-style:normal;color:var(--accent-t);font-size:15px}
+.kpb{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60}
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:560px;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 90%,#fff),var(--panel));border:1px solid var(--line);border-bottom:0;box-shadow:0 -20px 40px -20px rgba(0,0,0,.8);animation:kpin .22s ease-out}
+@keyframes kpin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.kph{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.kph button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+.kpd{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 0 14px}
+.kpd b{font-family:var(--display);font-size:60px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpd span{color:var(--muted);font-size:20px}
+.kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpg button{min-height:58px;border-radius:16px;font-size:24px;font-weight:600;border:1px solid color-mix(in srgb,var(--line) 85%,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 85%,#fff),var(--panel2));box-shadow:inset 0 1px 0 rgba(255,255,255,.05);touch-action:manipulation}
+.kpg button:active{transform:scale(.96);background:var(--panel2)}
+html[data-theme=light] .kp{background:linear-gradient(180deg,#fff,#faf8f4);box-shadow:0 -16px 36px -20px rgba(70,55,30,.5)}
+html[data-theme=light] .kpg button,html[data-theme=light] .kgbtn{background:linear-gradient(180deg,#fff,#f4f1ec);border-color:#e2ddd3}
 </style>
 </head>
 <body class="ld">
@@ -570,7 +586,7 @@ XE('bd_lat', 'Caminata lateral con banda', ['legs'], ['band'], ['glutes', 'hips'
 XE('bd_sent', 'Sentadilla con banda', ['legs'], ['band'], ['quads', 'glutes'], 'Banda alrededor de las rodillas. Baja con el pecho arriba empujando las rodillas contra la banda y sube con los talones.', 'Dejar que las rodillas se vayan hacia dentro.');
 var EQ = [['bar', 'Barra de dominadas'], ['par', 'Paralelas o fondos'], ['ring', 'Anillas'], ['band', 'Bandas elásticas'], ['db', 'Mancuernas'], ['bench', 'Banco, silla o escalón firme']];
 var EQN = { bar: 'Barra', par: 'Paralelas', ring: 'Anillas', band: 'Banda', db: 'Mancuernas', bench: 'Banco o silla' };
-var EQOV = { dom_banda: ['bar', 'band'], curl_ani: ['ring'], rem_rod: ['bar'], rem_rec: ['bar'] };
+var EQOV = { c31: [], dom_banda: ['bar', 'band'], curl_ani: ['ring'], rem_rod: ['bar'], rem_rec: ['bar'] };
 function eqOf(ex) {
   if (ex._eq) return ex._eq;
   var r = [];
@@ -700,7 +716,23 @@ var WL = [
   { id: 'w16', n: 'Plancha corta', m: ['abs', 'shoulders'], pos: 1, val: 20, how: 'Antebrazos en el suelo, cuerpo recto y abdomen apretado, para activar el core.' },
   { id: 'w17', n: 'Bicho muerto lento', m: ['abs', 'lower'], pos: 2, val: 30, how: 'Boca arriba, baja brazo y pierna contrarios sin despegar la lumbar del suelo.' },
   { id: 'w18', n: 'Rotación torácica en cuatro apoyos', m: ['back', 'chest', 'lower'], side: true, pos: 1, val: 20, how: 'Con una mano tras la cabeza, gira el torso abriendo el codo hacia el techo y vuelve.' },
-  { id: 'w19', n: 'Ángeles en la pared', m: ['shoulders', 'back', 'chest'], pos: 0, val: 30, how: 'Espalda contra la pared, sube y baja los brazos manteniendo codos y muñecas en contacto.' }
+  { id: 'w19', n: 'Ángeles en la pared', m: ['shoulders', 'back', 'chest'], pos: 0, val: 30, how: 'Espalda contra la pared, sube y baja los brazos manteniendo codos y muñecas en contacto.' },
+  { id: 'w20', n: 'Círculos de cuello', m: ['shoulders'], pos: 0, val: 30, how: 'Inclina la cabeza despacio hacia delante, a un lado, atrás y al otro lado, dibujando un círculo suave sin forzar.' },
+  { id: 'w21', n: 'Círculos de cadera', m: ['hips', 'lower', 'glutes'], pos: 0, val: 30, how: 'Manos en la cintura y pies firmes. Dibuja círculos amplios con la cadera en un sentido y luego en el otro.' },
+  { id: 'w22', n: 'Círculos de tobillo', m: ['calves'], side: true, pos: 0, val: 20, how: 'Apoyado en una pierna, levanta el otro pie y dibuja círculos con la punta del pie en ambos sentidos.' },
+  { id: 'w23', n: 'Abrazo y apertura de brazos', m: ['chest', 'back', 'shoulders'], pos: 0, val: 30, how: 'Abre los brazos en cruz y luego abrázate, alternando con un ritmo fluido para soltar pecho y espalda alta.' },
+  { id: 'w24', n: 'Talones al glúteo', m: [], g: 1, pos: 0, val: 40, how: 'Trota en el sitio llevando los talones hacia los glúteos, con el torso erguido.' },
+  { id: 'w25', n: 'Saltos suaves de cuerda', m: [], g: 1, pos: 0, val: 40, how: 'Salta con las puntas de los pies como si tuvieras una cuerda, con rebotes cortos y rápidos.' },
+  { id: 'w26', n: 'Molinos de brazos', m: ['shoulders', 'back', 'chest'], pos: 0, val: 30, how: 'Gira los brazos alternados, uno arriba y otro abajo, como un molino, con movimientos amplios.' },
+  { id: 'w27', n: 'Sentadilla con brazos al frente', m: ['quads', 'glutes', 'hips'], pos: 0, val: 30, how: 'Brazos estirados al frente para mantener el equilibrio. Baja con el pecho alto y sube empujando el suelo.' },
+  { id: 'w28', n: 'Toques de hombro en plancha', m: ['abs', 'shoulders', 'chest'], pos: 1, val: 30, how: 'En posición de plancha alta, toca un hombro con la mano contraria sin balancear la cadera y alterna.' },
+  { id: 'w29', n: 'Escaladores lentos', m: ['abs', 'shoulders', 'hips'], pos: 1, val: 30, how: 'En plancha alta, lleva una rodilla al pecho y alterna con control, sin rebotar.' },
+  { id: 'w30', n: 'Superman lento', m: ['lower', 'glutes', 'back'], pos: 2, val: 30, how: 'Boca abajo, levanta brazos y piernas a la vez, mantén un segundo y baja despacio.' },
+  { id: 'w31', n: 'Perro-pájaro', m: ['lower', 'glutes', 'abs'], pos: 1, val: 30, how: 'En cuatro apoyos, estira un brazo y la pierna contraria sin girar la cadera y alterna.' },
+  { id: 'w32', n: 'Peso muerto a una pierna sin peso', m: ['hams', 'glutes', 'lower'], side: true, pos: 0, val: 20, how: 'Sobre una pierna, inclina el torso al frente llevando la otra pierna atrás, con la espalda recta, y vuelve.' },
+  { id: 'w33', n: 'Marcha en el sitio', m: [], g: 1, pos: 0, val: 40, how: 'Marcha elevando las rodillas a media altura y moviendo los brazos de forma natural.' },
+  { id: 'w34', n: 'Encogimientos de hombros', m: ['shoulders', 'back'], pos: 0, val: 20, how: 'Sube los hombros hacia las orejas, mantén un instante y suéltalos relajados.' },
+  { id: 'w35', n: 'Patadas de soldado', m: ['hams', 'hips', 'glutes'], pos: 0, val: 30, how: 'Camina en el sitio llevando la pierna estirada al frente y tocando la punta del pie con la mano contraria.' }
 ];
 /* Estiramientos: pos 0 de pie, 1 en el suelo, 2 sentado, 3 tumbado */
 var CL = [
@@ -726,13 +758,21 @@ var CL = [
   { id: 'c7', n: 'Torsión de columna tumbado', m: ['lower', 'glutes', 'abs'], side: true, pos: 3, val: 25, how: 'Boca arriba, deja caer las rodillas hacia un lado con los hombros pegados al suelo.' },
   { id: 'c22', n: 'Colgarse relajado en la barra', m: ['back', 'shoulders', 'forearms'], pos: 0, val: 30, how: 'Cuelga de la barra con los brazos estirados y los hombros relajados, dejando que el peso estire dorsales y hombros.' },
   { id: 'c23', n: 'Estiramiento de pecho en el marco de la puerta', m: ['chest', 'shoulders', 'biceps'], pos: 0, val: 30, how: 'Antebrazos en los lados del marco de la puerta, da un paso al frente hasta notar el pecho abierto.' },
-  { id: 'c19', n: 'Rodillas al pecho', m: ['lower', 'glutes'], pos: 3, val: 30, how: 'Boca arriba, abraza las rodillas contra el pecho y balancea muy suave para soltar la zona lumbar.' }
+  { id: 'c19', n: 'Rodillas al pecho', m: ['lower', 'glutes'], pos: 3, val: 30, how: 'Boca arriba, abraza las rodillas contra el pecho y balancea muy suave para soltar la zona lumbar.' },
+  { id: 'c24', n: 'Abrazo de espalda alta', m: ['back', 'shoulders'], pos: 0, val: 25, how: 'Abraza tu propio torso, redondea la espalda alta y empuja los omóplatos hacia fuera. Respira lento.' },
+  { id: 'c25', n: 'Manos entrelazadas atrás', m: ['chest', 'shoulders', 'biceps'], pos: 0, val: 30, how: 'Entrelaza las manos detrás de la espalda, estira los brazos y súbelos suavemente abriendo el pecho.' },
+  { id: 'c26', n: 'Perro boca abajo', m: ['hams', 'calves', 'shoulders', 'back'], pos: 1, val: 35, how: 'Manos y pies en el suelo, cadera hacia el techo y talones hacia abajo. Alarga la espalda y relaja el cuello.' },
+  { id: 'c27', n: 'Rodilla al pecho alterna', m: ['lower', 'glutes', 'hips'], side: true, pos: 3, val: 25, how: 'Boca arriba, abraza una rodilla contra el pecho mientras la otra pierna se queda estirada en el suelo.' },
+  { id: 'c28', n: 'Esfinge', m: ['abs', 'lower', 'chest'], pos: 1, val: 30, how: 'Boca abajo, apoya los antebrazos en el suelo y levanta el pecho suavemente, sin cargar la zona lumbar.' },
+  { id: 'c29', n: 'Elongación de puntillas', m: ['back', 'shoulders', 'abs'], pos: 0, val: 25, how: 'Sube sobre las puntas de los pies y estira los brazos al máximo hacia el techo, alargando todo el cuerpo.' },
+  { id: 'c30', n: 'Estiramiento de antebrazos, palma abajo', m: ['forearms'], pos: 0, val: 25, how: 'Brazo estirado al frente con la palma hacia abajo; con la otra mano lleva los dedos hacia ti.' },
+  { id: 'c31', n: 'Isquios con el talón en un escalón', m: ['hams', 'calves', 'lower'], side: true, pos: 0, val: 30, how: 'Apoya el talón de una pierna en un escalón bajo, con la rodilla casi estirada, e inclínate hacia el pie con la espalda larga.' }
 ];
 var FLEXIDS = {
   full: null,
-  upper: ['c1', 'c2', 'c8', 'c9', 'c13', 'c14', 'c15', 'c12', 'c20', 'c3', 'c22', 'c23'],
-  lower: ['c4', 'c10', 'c16', 'c17', 'c6', 'c18', 'c5', 'c11', 'c19'],
-  back: ['c3', 'c21', 'c20', 'c12', 'c13', 'c19', 'c7', 'c16', 'c22']
+  upper: ['c1', 'c2', 'c8', 'c9', 'c13', 'c14', 'c15', 'c12', 'c20', 'c3', 'c22', 'c23', 'c24', 'c25', 'c28', 'c29', 'c30'],
+  lower: ['c4', 'c10', 'c16', 'c17', 'c6', 'c18', 'c5', 'c11', 'c19', 'c26', 'c27', 'c31'],
+  back: ['c3', 'c21', 'c20', 'c12', 'c13', 'c19', 'c7', 'c16', 'c22', 'c24', 'c26', 'c27', 'c28', 'c29']
 };
 var FLEXNEED = {
   full: { shoulders: 2, chest: 2, back: 2, hams: 2, hips: 2, quads: 2, glutes: 2, lower: 2 },
@@ -1218,6 +1258,34 @@ function kneeFall(kx, phi, arm) {
     ANIM.sideplank = Object.assign({}, ANIM.plank, { k: [q] });
   }
 })();
+/* ---- calentamientos y estiramientos extra ---- */
+(function () {
+  var s0 = [80, 34];
+  function st(o) { return Object.assign({ sh: s0, ta: 90, H: dp(s0, 90, 21), st: true, F: [82, G], F2: [78, G] }, o || {}); }
+  A('neckroll', [st({ hd: -30 }), st({ hd: 0 }), st({ hd: 22 }), st({ hd: 0 })], [900, 700, 900, 700], []);
+  function hipk(ta) { var hp = dp(s0, ta, TO); return st({ ta: ta, H: [hp[0] + 3, hp[1] - 2], eb: -1, st: false }); }
+  A('hipcirc', [hipk(72), hipk(90), hipk(108), hipk(90)], [600, 600, 600, 600], []);
+  var ank = []; for (var a = 0; a < 360; a += 60) { var r = a * PI / 180; ank.push(st({ F: [80, G], F2: [80 + Math.cos(r) * 7, G - 9 + Math.sin(r) * 3.5] })); }
+  A('anklecirc', ank, 240, []);
+  function hug(open) { return st(open ? { H: [s0[0] + 2, s0[1] + 1, SW + 20], H2: [s0[0] + 2, s0[1] + 1, -SW - 20] } : { H: [s0[0] + 15, s0[1] + 3, -3], H2: [s0[0] + 15, s0[1] + 3, 3] }); }
+  A('armhug', [hug(1), hug(0)], [800, 800], []);
+  A('buttkick', [st({ sh: [80, 33], H: dp(s0, 60, 20), H2: dp(s0, 120, 20), F: [68, 64], F2: [78, G] }), st({ sh: [80, 33], H: dp(s0, 120, 20), H2: dp(s0, 60, 20), F: [82, G], F2: [68, 64] })], [260, 260], []);
+  A('windmill', [st({ H: dp(s0, -90, 21), H2: dp(s0, 90, 21) }), st({ H: dp(s0, 0, 21), H2: dp(s0, 180, 21) }), st({ H: dp(s0, 90, 21), H2: dp(s0, -90, 21) }), st({ H: dp(s0, 180, 21), H2: dp(s0, 0, 21) })], [450, 450, 450, 450], []);
+  var sqs = ANIM.squat_slow.k.map(function (p) { var q = Object.assign({}, p); q.H = dp(q.sh, 0, 20); q.H2 = dp(q.sh, 0, 20); q.st = true; return q; });
+  A('squat_arms', sqs, ANIM.squat_slow.d, []);
+  A('march', [st({ H: dp(s0, 60, 20), H2: dp(s0, 120, 20), F: [88, 70], F2: [78, G] }), st({ H: dp(s0, 120, 20), H2: dp(s0, 60, 20), F: [82, G], F2: [88, 70] })], [450, 450], []);
+  A('shrug', [st(), st({ sh: [80, 30], H: dp([80, 30], 90, 21) })], [800, 800], []);
+  A('soldier', [st({ H: dp(s0, 0, 21), H2: dp(s0, 0, 21), F: [106, 66], F2: [78, G] }), st({ H: dp(s0, 0, 21), H2: dp(s0, 0, 21), F: [82, G], F2: [106, 66] })], [700, 700], []);
+  /* estiramientos */
+  A('hugback', [st({ ta: 98, hd: -150, H: [s0[0] + 17, s0[1] + 8, -3], H2: [s0[0] + 17, s0[1] + 8, 3] })], 1000, [], { hold: 1 });
+  A('clasp', [st({ ta: 92, hd: 205, H: dp(s0, 128, 21), H2: dp(s0, 128, 21) })], 1000, [], { hold: 1 });
+  var pk = ANIM.pike && ANIM.pike.k[0]; if (pk) ANIM.downdog = Object.assign({}, ANIM.pike, { k: [Object.assign({}, pk)], d: 1000, hold: 1 });
+  A('kneehug1', [{ sh: [38, 85], ta: 0, hd: 180, H: [60, 74], st: true, kb: -1, F: [54, 78], F2: [88, 86] }], 1000, [], { hold: 1 });
+  A('sphinx', [{ sh: [60, 73], ta: 128, H: [78, 87], eb: -1, F: [16, 84], F2: [15, 84] }], 1000, [], { hold: 1 });
+  A('reachup', [st({ sh: [80, 30], ta: 94, H: dp([80, 30], -95, 21), F: [83, G - 5], F2: [79, G - 5] })], 1000, [], { hold: 1 });
+  A('forearm2', [st({ H: dp(s0, 0, 21), H2: [s0[0] + 23, s0[1] + 6] })], 1000, [], { hold: 1 });
+  A('hamstep', [{ sh: [95, 45], ta: 150, H: [103, 64], st: true, F: [76, G], F2: [106, 69] }], 1000, [{ t: 'box', x: 100, y: 70, w: 22, h: 18 }], { hold: 1 });
+})();
 var EXANIM = {
   fl_incl: 'pu_incl', fl_rod: 'pu_knee', fl_std: 'pu_std', fl_dia: 'pu_dia', fl_decl: 'pu_decl', fl_arq: 'pu_std', fl_exp: 'pu_exp',
   fond_banco: 'dip_bench', fond_neg: 'dip_bar', fond_par: 'dip_bar', fond_ani: 'dip_ring', pike: 'pike', pino: 'hspu', pseudo: 'pu_lean',
@@ -1234,6 +1302,11 @@ var EXANIM = {
   c1: 'chest', c2: 'tricep', c3: 'child', c4: 'quad', c5: 'hamstring', c6: 'hipflex', c7: 'twist', c8: 'crossarm', c9: 'neck', c10: 'calfwall', c11: 'fig4', c12: 'cobra',
   c13: 'lat', c14: 'forearm', c15: 'bicep', c16: 'fold', c17: 'deepsq', c18: 'butterfly', c19: 'kneechest', c20: 'thor', c21: 'catcow', c22: 'hang', c23: 'chest'
 };
+Object.assign(EXANIM, {
+  w20: 'neckroll', w21: 'hipcirc', w22: 'anklecirc', w23: 'armhug', w24: 'buttkick', w25: 'pogo', w26: 'windmill', w27: 'squat_arms', w28: 'plank_tap', w29: 'mount',
+  w30: 'super', w31: 'bird', w32: 'rdl1', w33: 'march', w34: 'shrug', w35: 'soldier',
+  c24: 'hugback', c25: 'clasp', c26: 'downdog', c27: 'kneehug1', c28: 'sphinx', c29: 'reachup', c30: 'forearm2', c31: 'hamstep'
+});
 
 /* ---- reproducción ---- */
 function poseAt(an, t, cyc) {
@@ -1457,7 +1530,8 @@ if (!LV[sel.lvl]) sel.lvl = 'b';
 if (!FOCUS[sel.focus]) sel.focus = 'full';
 if (!sel.tab || !TABS.some(function (t) { return t[0] === sel.tab; })) sel.tab = FOCUS[sel.focus].cat;
 if (DURS.indexOf(sel.dur) < 0) sel.dur = 30;
-var cfg = store.get('cali.cfg', { sound: true, vib: true, tempo: 3, auto: false });
+var cfg = store.get('cali.cfg', { sound: true, vib: true, tempo: 0, auto: true, dv2: 1 });
+if (!cfg.dv2) { cfg.tempo = 0; cfg.auto = true; cfg.dv2 = 1; store.set('cali.cfg', cfg); }
 Object.assign(CAM, store.get('cali.cam', {})); CAM.auto = !!CAM.auto;
 var KEEP = false;
 function camChanged() { store.set('cali.cam', CAM); KEEP = true; render(); }
@@ -1499,7 +1573,7 @@ function pickLib(lib, need, n, firstFilter) {
   pool = pool.filter(function (x) { return !x.g; });
   while (ch.length < n && pool.length) {
     var best = null, bs = -1;
-    pool.forEach(function (x) { var sc = Math.random() * 0.5; x.m.forEach(function (m) { sc += nd[m] || 0; }); if (sc > bs) { bs = sc; best = x; } });
+    pool.forEach(function (x) { var sc = Math.random() * 2.4; x.m.forEach(function (m) { sc += nd[m] || 0; }); if (sc > bs) { bs = sc; best = x; } });
     ch.push(best); pool = pool.filter(function (x) { return x !== best; });
     best.m.forEach(function (m) { if (nd[m]) nd[m] *= 0.3; });
   }
@@ -1908,7 +1982,7 @@ function buildCustom() {
 function exCard(p, i, kind) {
   kind = kind || 'main';
   var main = kind === 'main', l = main ? lastOf(p.ex.id) : null;
-  var kgRow = (main && p.ex.gym) ? '<div class="exrow"><span class="mini">Peso que usarás</span><div class="ld"><button data-act="kg" data-v="' + i + ',-2.5" aria-label="Menos peso">−</button><b>' + (p.kg ? p.kg + ' kg' : '— kg') + '</b><button data-act="kg" data-v="' + i + ',2.5" aria-label="Más peso">+</button></div></div>' : '';
+  var kgRow = (main && p.ex.gym) ? '<div class="exrow"><span class="mini">Peso que usarás</span><button class="kgbtn" data-act="kg" data-v="' + i + '" aria-label="Editar peso en kilos"><span>' + (p.kg ? String(p.kg).replace('.', ',') : '—') + ' kg</span><i aria-hidden="true">✎</i></button></div>' : '';
   var sub = (p.ex.side ? 'por lado · ' : '') + (main ? (p.flex ? 'estiramiento' : 'descanso ' + rSet(p) + ' s') : (kind === 'warm' ? 'calentamiento' : 'estiramiento'));
   return '<article class="card ex"><div class="exh"><div class="idx">' + (i + 1) + '</div><div style="flex:1"><div class="exn">' + esc(p.ex.n) + '</div>' +
     '<div class="tgt">' + targetText(p) + '<small>' + sub + '</small></div></div>' +
@@ -2216,6 +2290,11 @@ function doneView() {
     streakCard() +
     '<button class="cta" data-act="finish-home">Volver al inicio</button><button class="btn2" data-act="go-hist">Ver historial</button></div>';
 }
+function kpHtml() {
+  if (!S.kp || !S.plan || !S.plan.main[S.kp.i]) return '';
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(function (k) { return '<button data-act="kp" data-v="' + k + '" aria-label="' + (k === 'del' ? 'Borrar' : k === '.' ? 'Coma decimal' : k) + '">' + (k === 'del' ? '⌫' : k === '.' ? ',' : k) + '</button>'; }).join('');
+  return '<div class="kpb" data-act="kp-close"></div><div class="kp" role="dialog" aria-label="Peso en kilos"><div class="kph"><span>' + esc(S.plan.main[S.kp.i].ex.n) + '</span><button data-act="kp-close" aria-label="Cerrar">✕</button></div><div class="kpd"><b id="kpv">' + (S.kp.val ? S.kp.val.replace('.', ',') : '0') + '</b><span>kg</span></div><div class="kpg">' + keys + '</div><button class="cta" data-act="kp-ok">Listo</button></div>';
+}
 function render() {
   var keepOpen = null, keepY = 0;
   if (KEEP) { keepOpen = [].map.call(document.querySelectorAll('#app details'), function (d) { return d.open; }); keepY = window.scrollY; KEEP = false; }
@@ -2235,7 +2314,7 @@ function render() {
   if (S.swap && S.view === 'plan') h += swapOverlay();
   document.body.dataset.v = S.view;
   document.body.style.setProperty('--sc', 'var(--accent)');
-  document.getElementById('app').innerHTML = h + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
+  document.getElementById('app').innerHTML = h + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + kpHtml();
   if (keepOpen) {
     var ds = document.querySelectorAll('#app details');
     if (ds.length === keepOpen.length) [].forEach.call(ds, function (d, i) { d.open = keepOpen[i]; });
@@ -2276,7 +2355,21 @@ document.addEventListener('click', function (e) {
       var lg = wlog(); lg.push({ t: Date.now(), kg: kgv }); store.set('cali.weights', lg.slice(-200));
       prof.w = kgv; store.set('cali.profile', prof); S.nw = ''; render(); break;
     }
-    case 'kg': { var q = v.split(','), it = S.plan.main[+q[0]]; it.kg = Math.max(0, Math.round(((it.kg || 0) + +q[1]) * 100) / 100); render(); break; }
+    case 'kg': { var kit = S.plan.main[+v]; S.kp = { i: +v, val: kit.kg ? String(kit.kg) : '', fresh: true }; KEEP = true; render(); break; }
+    case 'kp': {
+      var kk = S.kp; if (!kk) break;
+      if (v === 'del') { kk.val = kk.fresh ? '' : kk.val.slice(0, -1); }
+      else {
+        if (kk.fresh) kk.val = '';
+        if (v === '.') { if (kk.val.indexOf('.') < 0) kk.val = (kk.val || '0') + '.'; }
+        else if (kk.val.replace('.', '').length < 5 && !(kk.val.indexOf('.') >= 0 && kk.val.split('.')[1].length >= 2)) kk.val = (kk.val === '0' ? '' : kk.val) + v;
+      }
+      kk.fresh = false;
+      var kd = document.getElementById('kpv'); if (kd) kd.textContent = kk.val ? kk.val.replace('.', ',') : '0';
+      break;
+    }
+    case 'kp-ok': { if (S.kp) { var kv = Math.min(999, parseFloat(S.kp.val) || 0); S.plan.main[S.kp.i].kg = kv; } S.kp = null; KEEP = true; render(); break; }
+    case 'kp-close': S.kp = null; KEEP = true; render(); break;
     case 'rm': {
       var rq = v.split(','), rl = rq[0] === 'main' ? S.plan.main : rq[0] === 'warm' ? S.plan.warm : S.plan.cool;
       if (rq[0] === 'main' && rl.length <= 1) { toast('Debe quedar al menos un ejercicio en la rutina.'); break; }
