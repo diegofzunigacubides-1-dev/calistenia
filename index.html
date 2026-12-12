@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rutinas de Calistenia</title>
+<title>Kinetix</title>
 <meta name="theme-color" content="#0e1113">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Calistenia">
+<meta name="apple-mobile-web-app-title" content="Kinetix">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -2381,6 +2381,7 @@ function render() {
     window.scrollTo(0, keepY);
   }
   if (S.view === 'run') tick();
+  histSync();
 }
 
 /* ---------- acciones ---------- */
@@ -2612,6 +2613,25 @@ function drEnd(cancel) {
 }
 document.addEventListener('pointerup', function () { drEnd(false); });
 document.addEventListener('pointercancel', function () { drEnd(true); });
+/* ---------- gesto / botón atrás del teléfono ---------- */
+function isRootView() { return S.view === 'hub' || (S.view === 'onboard' && !prof); }
+function histSync() {
+  try { if (!isRootView() && history.state && history.state.k === 0) history.pushState({ k: 1 }, ''); } catch (e) {}
+}
+function navBack() {
+  if (S.kp) { S.kp = null; render(); return; }
+  if (S.cx) { S.cx = null; render(); return; }
+  if (S.swap) { S.swap = null; render(); return; }
+  var v = S.view;
+  if (v === 'run') { if (R) { R.confirm = !R.confirm; render(); } else { S.view = 'hub'; render(); } return; }
+  if (isRootView()) return;
+  if (v === 'onboard') S.view = 'profile';
+  else if (v === 'plan') S.view = S.from || 'home';
+  else S.view = 'hub';
+  window.scrollTo(0, 0); render();
+}
+try { history.replaceState({ k: 0 }, ''); } catch (e) {}
+window.addEventListener('popstate', function () { navBack(); histSync(); });
 applyTheme();
 render();
 (function () {
