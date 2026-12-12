@@ -382,6 +382,24 @@ html[data-theme=light] .ov{background:rgba(40,32,20,.45)}
 .kpg button:active{transform:scale(.96);background:var(--panel2)}
 html[data-theme=light] .kp{background:linear-gradient(180deg,#fff,#faf8f4);box-shadow:0 -16px 36px -20px rgba(70,55,30,.5)}
 html[data-theme=light] .kpg button,html[data-theme=light] .kgbtn{background:linear-gradient(180deg,#fff,#f4f1ec);border-color:#e2ddd3}
+/* ---- run: todo en una pantalla, botones siempre visibles ---- */
+.run{height:100dvh;min-height:0;overflow:hidden;gap:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.rmain{min-height:0;overflow-y:auto;overflow-x:hidden;justify-content:flex-start;gap:6px;padding:2px 0;-webkit-overflow-scrolling:touch}
+.rmain>*{flex:none}
+.rmain h1{font-size:clamp(22px,3.7dvh,32px)}
+.rmain .figbox{padding:4px;gap:4px}
+.rmain .fig{width:100%;max-width:300px;max-height:min(25dvh,190px)}
+.rmain .camrow{flex-wrap:nowrap;gap:4px}
+.rmain .cam{padding:2px 8px;font-size:11.5px;min-height:26px}
+.run .dial{width:min(34vw,17dvh,150px);margin:2px 0}
+.run .big{font-size:clamp(34px,min(11vw,6.4dvh),54px)}
+.run[data-ph=prep] .cap,.run[data-ph=rest] .cap,.run[data-ph=switch] .cap{font-size:clamp(17px,2.7dvh,22px)}
+.ctrls{flex:none;gap:8px}
+.run .cta{min-height:56px;font-size:18px}
+.ctrls .btn2{min-height:46px}
+.stepper button{width:48px;height:48px}
+.stepper b{font-size:40px}
+.rmain .how .card{padding:8px 12px;text-align:left}
 </style>
 </head>
 <body class="ld">
