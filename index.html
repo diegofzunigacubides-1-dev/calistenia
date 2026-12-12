@@ -187,6 +187,20 @@ details p.err{color:var(--muted)}
 .chip i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700}
 .hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .hscroll .chip{flex:none}
+
+.idc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:34px}
+.drg{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:17px;line-height:1;letter-spacing:-2px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:0}
+article.ex.dragging{position:relative;z-index:30;box-shadow:0 14px 34px rgba(0,0,0,.45);border-color:var(--accent);transition:none!important}
+article.ex.shift{transition:transform .16s ease}
+.addx{width:100%;margin-top:10px;min-height:50px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:16px;color:var(--accent-t);font-weight:600;background:transparent}
+.kp.cxs{max-height:90vh;overflow:auto}
+.cxs .fld{margin-bottom:12px}
+.mgrid{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow b{font-variant-numeric:tabular-nums}
+.dlt{font-weight:600;font-size:14px;min-width:62px;text-align:right}
+.dlt.up{color:var(--accent-t)}.dlt.dn{color:var(--rest-t)}.dlt.eq{color:var(--muted)}
 .xbtn{min-height:40px;padding:0 12px;font-weight:700;color:var(--muted)}
 .sec{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:16px;background:var(--panel);border:1.5px solid var(--line);min-height:92px}
 .sec .st{flex:1}
@@ -1541,7 +1555,7 @@ if (!GFOCUS[sel.gf]) sel.gf = 'g_full';
 if (!sel.gtab || !GTABS.some(function (t) { return t[0] === sel.gtab; })) sel.gtab = GFOCUS[sel.gf].cat;
 if (!Array.isArray(sel.equip)) sel.equip = [];
 if (!Array.isArray(sel.custom)) sel.custom = [];
-var S = { rn: '', rdel: null, view: prof ? 'hub' : 'onboard', mode: 'cal', from: 'home', plan: null, confirmClear: false, toast: '', calM: 0, calDay: null, ob: { sex: '', goals: [], days: 3 }, nw: '', q: '', cf: 'all', cs: 'all', cstep: 1 };
+var S = { rn: '', rdel: null, view: prof ? 'hub' : 'onboard', mode: 'cal', from: 'home', plan: null, confirmClear: false, toast: '', calM: 0, calDay: null, ob: { sex: '', goals: [], days: 3 }, nw: '', q: '', cf: 'all', cs: 'all', cstep: 1, ms: {}, mc: '', mdel: null, cx: null };
 var R = null;
 
 /* ---------- construcción de la rutina ---------- */
@@ -1984,7 +1998,7 @@ function exCard(p, i, kind) {
   var main = kind === 'main', l = main ? lastOf(p.ex.id) : null;
   var kgRow = (main && p.ex.gym) ? '<div class="exrow"><span class="mini">Peso que usarás</span><button class="kgbtn" data-act="kg" data-v="' + i + '" aria-label="Editar peso en kilos"><span>' + (p.kg ? String(p.kg).replace('.', ',') : '—') + ' kg</span><i aria-hidden="true">✎</i></button></div>' : '';
   var sub = (p.ex.side ? 'por lado · ' : '') + (main ? (p.flex ? 'estiramiento' : 'descanso ' + rSet(p) + ' s') : (kind === 'warm' ? 'calentamiento' : 'estiramiento'));
-  return '<article class="card ex"><div class="exh"><div class="idx">' + (i + 1) + '</div><div style="flex:1"><div class="exn">' + esc(p.ex.n) + '</div>' +
+  return '<article class="card ex" data-k="' + kind + '" data-i="' + i + '"><div class="exh"><div class="idc"><div class="idx">' + (i + 1) + '</div><button class="drg" data-drag="1" aria-label="Arrastrar para cambiar el orden de ' + esc(p.ex.n) + '">⠿</button></div><div style="flex:1"><div class="exn">' + esc(p.ex.n) + '</div>' +
     '<div class="tgt">' + targetText(p) + '<small>' + sub + '</small></div></div>' +
     '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn2" data-act="swap" data-v="' + kind + ',' + i + '" style="min-height:40px;padding:0 12px">Cambiar</button>' +
     '<button class="btn2 xbtn" data-act="rm" data-v="' + kind + ',' + i + '" aria-label="Quitar ' + esc(p.ex.n) + ' de la rutina">✕</button></div></div>' +
@@ -2002,9 +2016,10 @@ function planView() {
   var fl = P.flex, ttl = P.title || (LV[sel.lvl] + ' · ' + (f.cat === 'flex' ? 'Flexibilidad: ' : '') + f.n);
   return '<div class="wrap"><div class="top"><button class="ghost" data-act="go-home">← Atrás</button>' + (S.mode === 'custom' || P.rid ? '' : '<button class="ghost" data-act="regen">Regenerar</button>') + '</div>' +
     '<div><h1 class="title">' + esc(ttl) + '</h1><p class="meta">' + P.main.length + (fl ? ' estiramientos' : ' ejercicios') + ' · aprox. ' + Math.round(tot / 60) + ' min en total</p>' +
-    '<p class="mini" style="margin-top:4px">' + (fl ? 'Movilidad y estiramientos enfocados en: ' : 'Calentamiento y estiramiento enfocados en: ') + esc(P.need.join(', ')) + '.</p></div>' +
+    '<p class="mini" style="margin-top:4px">Mantén pulsado ⠿ y arrastra un ejercicio para cambiar su orden.</p><p class="mini" style="margin-top:4px">' + (fl ? 'Movilidad y estiramientos enfocados en: ' : 'Calentamiento y estiramiento enfocados en: ') + esc(P.need.join(', ')) + '.</p></div>' +
     sectionBlock(fl ? 'Movilidad inicial' : 'Calentamiento', P.warm, 'warm') +
     sectionBlock(fl ? 'Estiramientos' : 'Rutina', P.main, 'main') +
+    '<button class="addx" data-act="cx-open">＋ Añadir ejercicio propio</button>' +
     sectionBlock('Estiramiento final', P.cool, 'cool') +
     '<button class="cta" data-act="start">Empezar sesión</button>' + saveBox() + '</div>' + navHtml();
 }
@@ -2040,6 +2055,36 @@ function wChart(log, target) {
   var tl = target ? '<line x1="0" x2="' + W + '" y1="' + y(target) + '" y2="' + y(target) + '" style="stroke:var(--rest)" stroke-width="1.2" stroke-dasharray="4 4"/>' : '';
   return '<svg class="wchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de tu peso">' + tl + line + dots + '</svg>';
 }
+
+/* ---------- medidas corporales ---------- */
+var MEAS = [['pecho', 'Pecho'], ['cintura', 'Cintura'], ['cadera', 'Cadera / glúteo'], ['muslo', 'Muslo'], ['brazo', 'Brazo'], ['pantorrilla', 'Pantorrilla'], ['hombros', 'Hombros'], ['cuello', 'Cuello']];
+function getMeas() { return store.get('cali.meas', []); }
+function measLast(key) {
+  var l = getMeas().filter(function (m) { return m.v[key] != null; });
+  return l.length ? { first: l[0].v[key], last: l[l.length - 1].v[key], n: l.length, prev: l.length > 1 ? l[l.length - 2].v[key] : null } : null;
+}
+function measHtml() {
+  var log = getMeas(), mc = S.mc || 'pecho';
+  var inputs = MEAS.map(function (m) { var l = measLast(m[0]); return '<div class="fld"><label for="ms-' + m[0] + '">' + m[1] + ' (cm)</label><input class="inp" id="ms-' + m[0] + '" data-f="ms:' + m[0] + '" inputmode="decimal" placeholder="' + (l ? String(l.last).replace('.', ',') : '—') + '" value="' + esc(S.ms[m[0]] || '') + '" autocomplete="off"></div>'; }).join('');
+  var rows = MEAS.map(function (m) {
+    var l = measLast(m[0]); if (!l) return '';
+    var d = Math.round((l.last - l.first) * 10) / 10, cls = d > 0 ? 'up' : d < 0 ? 'dn' : 'eq';
+    return '<button class="mrow" data-act="mpick" data-v="' + m[0] + '" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit"><span' + (mc === m[0] ? ' style="color:var(--accent-t);font-weight:600"' : '') + '>' + m[1] + '</span><b>' + String(l.last).replace('.', ',') + ' cm</b><span class="dlt ' + cls + '">' + (l.n > 1 ? (d > 0 ? '+' : '') + String(d).replace('.', ',') : 'inicio') + '</span></button>';
+  }).join('');
+  var pts = log.filter(function (m) { return m.v[mc] != null; }).map(function (m) { return { t: m.t, kg: m.v[mc] }; });
+  var nm = (MEAS.filter(function (m) { return m[0] === mc; })[0] || [0, ''])[1];
+  var hist = log.slice(-5).reverse().map(function (m) {
+    var dt = esc(new Date(m.t).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }));
+    var resumen = MEAS.filter(function (x) { return m.v[x[0]] != null; }).map(function (x) { return x[1].split(' ')[0] + ' ' + String(m.v[x[0]]).replace('.', ','); }).join(' · ');
+    return '<div class="rl" style="align-items:flex-start;gap:10px"><span style="flex:1"><b style="font-weight:600">' + dt + '</b><br><small class="mini">' + esc(resumen) + '</small></span>' +
+      (S.mdel === m.t ? '<span><button class="btn2" data-act="m-del-yes" data-v="' + m.t + '" style="min-height:36px;padding:0 10px">Borrar</button> <button class="btn2" data-act="m-del-no" style="min-height:36px;padding:0 10px">No</button></span>' : '<button class="btn2 xbtn" data-act="m-del" data-v="' + m.t + '" style="min-height:36px" aria-label="Borrar medidas del ' + dt + '">✕</button>') + '</div>';
+  }).join('');
+  return '<section class="card"><h3 style="font-weight:600;margin-bottom:4px">Medidas corporales</h3><p class="mini" style="margin-bottom:10px">Mídete con una cinta métrica y anota los centímetros. Puedes llenar solo las que quieras; el número gris es tu última medida.</p>' +
+    '<div class="mgrid">' + inputs + '</div><button class="btn2" data-act="m-add" style="margin-top:12px;width:100%;min-height:48px">Guardar medidas de hoy</button>' +
+    (rows ? '<div style="margin-top:16px"><div class="mini" style="margin-bottom:4px">Cambio desde tu primera medida · toca una para ver su gráfica</div>' + rows + '</div>' : '') +
+    (pts.length ? '<div style="margin-top:12px"><div class="mini">' + esc(nm) + ' (cm)</div>' + wChart(pts) + '</div>' : '') +
+    (hist ? '<div style="margin-top:12px"><div class="mini" style="margin-bottom:4px">Últimos registros</div>' + hist + '</div>' : '') + '</section>';
+}
 function profView() {
   var p = prof, log = wlog(), first = log.length ? log[0].kg : p.w, d = Math.round((p.w - first) * 10) / 10, b = bmi(p.w, p.h);
   var sexL = { m: 'Hombre', f: 'Mujer', o: '' }[p.sex];
@@ -2052,6 +2097,7 @@ function profView() {
     '<p class="mini" style="margin-top:8px">IMC: ' + bmiCat(b) + ' (es solo una referencia general). Gasto en reposo estimado: ' + bmr(p) + ' kcal al día.</p>' + tgt + '</section>' +
     '<section class="card"><h3 style="font-weight:600;margin-bottom:8px">Registrar peso</h3><div class="row2" style="grid-template-columns:1fr auto;align-items:end"><div class="fld"><label for="f-nw">Peso de hoy (kg)</label><input class="inp" id="f-nw" data-f="nw" inputmode="decimal" placeholder="' + p.w + '" value="' + esc(S.nw) + '" autocomplete="off"></div><button class="btn2" data-act="w-add" style="min-height:52px">Guardar</button></div>' +
     (log.length ? '<div style="margin-top:12px">' + wChart(log, p.wt) + '</div><div style="margin-top:6px">' + recent + '</div>' : '') + '</section>' +
+    measHtml() +
     '<section class="card"><h3 style="font-weight:600;margin-bottom:8px">Objetivos</h3><div class="chips">' + gl + '</div><p class="mini" style="margin-top:8px">Entrenas ' + (p.days || 3) + ' días por semana.</p><button class="btn2" data-act="edit-prof" style="margin-top:10px;width:100%">Editar perfil</button></section>' +
     '<p class="mini">Tus datos se guardan solo en este navegador.</p></div>' + navHtml();
 }
@@ -2172,7 +2218,7 @@ function phaseEnd(ph) {
   if (ph === 'prep' || ph === 'switch') startActive();
   else if (ph === 'rest') {
     if (R.restThen === 'step') nextStep();
-    else if (cfg.auto) { R.longPrep = false; beep(1320, .2); begin('prep', 3000); }
+    else if (cfg.auto) { beep(1320, .2); startActive(); }
     else setReady();
   }
 }
@@ -2290,6 +2336,20 @@ function doneView() {
     streakCard() +
     '<button class="cta" data-act="finish-home">Volver al inicio</button><button class="btn2" data-act="go-hist">Ver historial</button></div>';
 }
+function cxHtml() {
+  var c = S.cx; if (!c) return '';
+  function chip(a, v, t, on) { return '<button class="chip ' + (on ? 'on' : '') + '" data-act="' + a + '" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; }
+  var tm = c.kind === 'main';
+  return '<div class="kpb" data-act="cx-close"></div><div class="kp cxs" role="dialog" aria-label="Añadir ejercicio propio"><div class="kph"><span>Ejercicio propio</span><button data-act="cx-close" aria-label="Cerrar">✕</button></div>' +
+    '<div class="fld" style="margin-top:12px"><label for="cx-n">Nombre</label><input class="inp" id="cx-n" data-f="cx:n" maxlength="50" placeholder="Ej. Remo con mochila" value="' + esc(c.n) + '" autocomplete="off"></div>' +
+    '<div class="fld"><label>Dónde va</label><div class="chips">' + chip('cx-kind', 'warm', 'Calentamiento', c.kind === 'warm') + chip('cx-kind', 'main', 'Rutina', tm) + chip('cx-kind', 'cool', 'Estiramiento', c.kind === 'cool') + '</div></div>' +
+    '<div class="fld"><label>Se mide en</label><div class="chips">' + chip('cx-mode', 'reps', 'Repeticiones', c.mode === 'reps' && tm) .replace('class="chip ', tm ? 'class="chip ' : 'disabled class="chip ') + chip('cx-mode', 'hold', 'Tiempo (seg)', c.mode === 'hold' || !tm) + '</div></div>' +
+    '<div class="row2">' + (tm ? '<div class="fld"><label for="cx-s">Series</label><input class="inp" id="cx-s" data-f="cx:sets" inputmode="numeric" value="' + esc(c.sets) + '"></div>' : '') +
+    '<div class="fld"><label for="cx-v">' + (c.mode === 'hold' || !tm ? 'Segundos' : 'Repeticiones') + (tm ? ' por serie' : '') + '</label><input class="inp" id="cx-v" data-f="cx:val" inputmode="numeric" value="' + esc(c.val) + '"></div></div>' +
+    (tm ? '<div class="fld"><label for="cx-r">Descanso entre series (seg)</label><input class="inp" id="cx-r" data-f="cx:rest" inputmode="numeric" value="' + esc(c.rest) + '"></div>' : '') +
+    '<div class="fld"><label>¿Se hace por cada lado?</label><div class="chips">' + chip('cx-side', '0', 'No', !c.side) + chip('cx-side', '1', 'Sí, por lado', !!c.side) + '</div></div>' +
+    '<button class="cta" data-act="cx-ok">Añadir a la rutina</button></div>';
+}
 function kpHtml() {
   if (!S.kp || !S.plan || !S.plan.main[S.kp.i]) return '';
   var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(function (k) { return '<button data-act="kp" data-v="' + k + '" aria-label="' + (k === 'del' ? 'Borrar' : k === '.' ? 'Coma decimal' : k) + '">' + (k === 'del' ? '⌫' : k === '.' ? ',' : k) + '</button>'; }).join('');
@@ -2314,7 +2374,7 @@ function render() {
   if (S.swap && S.view === 'plan') h += swapOverlay();
   document.body.dataset.v = S.view;
   document.body.style.setProperty('--sc', 'var(--accent)');
-  document.getElementById('app').innerHTML = h + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + kpHtml();
+  document.getElementById('app').innerHTML = h + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + kpHtml() + cxHtml();
   if (keepOpen) {
     var ds = document.querySelectorAll('#app details');
     if (ds.length === keepOpen.length) [].forEach.call(ds, function (d, i) { d.open = keepOpen[i]; });
@@ -2349,6 +2409,19 @@ document.addEventListener('click', function (e) {
     case 'ob-save': saveProfile(); break;
     case 'ob-cancel': S.view = 'profile'; window.scrollTo(0, 0); render(); break;
     case 'edit-prof': S.ob = { name: prof.name, sex: prof.sex, age: prof.age, h: prof.h, w: prof.w, wt: prof.wt == null ? '' : prof.wt, goals: (prof.goals || []).slice(), days: prof.days || 3 }; S.view = 'onboard'; window.scrollTo(0, 0); render(); break;
+    case 'mpick': S.mc = v; KEEP = true; render(); break;
+    case 'm-del': S.mdel = +v; KEEP = true; render(); break;
+    case 'm-del-no': S.mdel = null; KEEP = true; render(); break;
+    case 'm-del-yes': store.set('cali.meas', getMeas().filter(function (m) { return m.t !== +v; })); S.mdel = null; KEEP = true; render(); break;
+    case 'm-add': {
+      var mv = {}, any = false, bad = false;
+      MEAS.forEach(function (m) { var raw = String(S.ms[m[0]] || '').trim(); if (!raw) return; var n = num(raw); if (!(n >= 5 && n <= 300)) bad = true; else { mv[m[0]] = Math.round(n * 10) / 10; any = true; } });
+      if (bad) { toast('Revisa los números: deben estar entre 5 y 300 cm.'); break; }
+      if (!any) { toast('Escribe al menos una medida.'); break; }
+      var ml = getMeas(); ml.push({ t: Date.now(), v: mv }); store.set('cali.meas', ml.slice(-300));
+      S.ms = {}; S.mc = S.mc || Object.keys(mv)[0]; if (!mv[S.mc]) S.mc = Object.keys(mv)[0];
+      toast('Medidas guardadas.'); break;
+    }
     case 'w-add': {
       var kgv = num(S.nw);
       if (!(kgv >= 30 && kgv <= 300)) { toast('Escribe un peso válido en kg.'); break; }
@@ -2369,6 +2442,25 @@ document.addEventListener('click', function (e) {
       break;
     }
     case 'kp-ok': { if (S.kp) { var kv = Math.min(999, parseFloat(S.kp.val) || 0); S.plan.main[S.kp.i].kg = kv; } S.kp = null; KEEP = true; render(); break; }
+    case 'cx-open': S.cx = { n: '', kind: 'main', mode: 'reps', sets: '3', val: '10', rest: '60', side: 0 }; KEEP = true; render(); break;
+    case 'cx-close': S.cx = null; KEEP = true; render(); break;
+    case 'cx-kind': S.cx.kind = v; if (v !== 'main') { S.cx.mode = 'hold'; if (+S.cx.val > 120) S.cx.val = '30'; if (S.cx.mode === 'hold' && +S.cx.val < 10) S.cx.val = '30'; } KEEP = true; render(); break;
+    case 'cx-mode': S.cx.mode = v; S.cx.val = v === 'hold' ? '30' : '10'; KEEP = true; render(); break;
+    case 'cx-side': S.cx.side = +v; KEEP = true; render(); break;
+    case 'cx-ok': {
+      var c = S.cx, nm = String(c.n || '').trim().slice(0, 50), va = Math.round(num(c.val)), main = c.kind === 'main', sets = main ? Math.round(num(c.sets)) : 1, rs = main ? Math.round(num(c.rest)) : 0;
+      if (!nm) { toast('Escribe un nombre para el ejercicio.'); break; }
+      if (!(va >= 1 && va <= 600)) { toast('Escribe cuántas repeticiones o segundos.'); break; }
+      if (main && !(sets >= 1 && sets <= 10)) { toast('Las series deben estar entre 1 y 10.'); break; }
+      if (main && !(rs >= 0 && rs <= 600)) { toast('Escribe un descanso válido en segundos.'); break; }
+      var mode = main ? c.mode : 'hold';
+      var cx = { id: 'u' + Date.now().toString(36), n: nm, mode: mode, side: !!c.side, how: 'Ejercicio añadido por ti.', err: '', m: [], full: 1 };
+      var it = { ex: cx, sets: sets, val: va, rest: rs };
+      if (!main) it.auto = true;
+      S.plan[c.kind].push(it); S.cx = null; S.toast = '';
+      if (main) S.plan.need = topNeeds(needOf(S.plan.main));
+      render(); toast('Ejercicio añadido.'); break;
+    }
     case 'kp-close': S.kp = null; KEEP = true; render(); break;
     case 'rm': {
       var rq = v.split(','), rl = rq[0] === 'main' ? S.plan.main : rq[0] === 'warm' ? S.plan.warm : S.plan.cool;
@@ -2428,7 +2520,7 @@ document.addEventListener('click', function (e) {
     case 'rdel': S.rdel = v; render(); break;
     case 'rdel-no': S.rdel = null; render(); break;
     case 'rdel-yes': store.set('cali.routines', getRoutines().filter(function (x) { return x.id !== v; })); S.rdel = null; render(); break;
-    case 'go': R.longPrep = false; begin('prep', 3000); break;
+    case 'go': startActive(); break;
     case 'skip': nextStep(); break;
     case 'skipphase': phaseEnd(R.phase); break;
     case 'endset': finishSegment(true); break;
@@ -2472,10 +2564,54 @@ document.addEventListener('input', function (e) {
   var t = e.target, f = t && t.dataset && t.dataset.f; if (!f) return;
   if (f === 'q') { S.q = t.value; updList(); return; }
   if (f === 'nw') { S.nw = t.value; return; }
+  if (f.indexOf('cx:') === 0 && S.cx) { S.cx[f.slice(3)] = t.value; return; }
+  if (f.indexOf('ms:') === 0) { S.ms[f.slice(3)] = t.value; return; }
   if (f === 'rn') { S.rn = t.value; return; }
   if (f === 'acc' || f === 'restc') { cfg[f === 'acc' ? 'accent' : 'restc'] = t.value; applyTheme(); store.set('cali.cfg', cfg); return; }
   S.ob[f] = t.value;
 });
+
+/* ---------- arrastrar para reordenar ---------- */
+var DR = null;
+document.addEventListener('pointerdown', function (e) {
+  var h = e.target.closest && e.target.closest('.drg'); if (!h || S.view !== 'plan') return;
+  var card = h.closest('article.ex'); if (!card) return;
+  e.preventDefault();
+  var k = card.dataset.k, cards = [].slice.call(document.querySelectorAll('article.ex[data-k="' + k + '"]'));
+  var sy = window.scrollY, tops = cards.map(function (c) { return c.getBoundingClientRect().top + sy; }), hs = cards.map(function (c) { return c.offsetHeight; });
+  var di = cards.indexOf(card), step;
+  if (di < cards.length - 1) step = tops[di + 1] - tops[di] - hs[di] + hs[di]; else if (di > 0) step = hs[di] + (tops[di] - tops[di - 1] - hs[di - 1]); else step = hs[di];
+  var gap = di < cards.length - 1 ? tops[di + 1] - (tops[di] + hs[di]) : di > 0 ? tops[di] - (tops[di - 1] + hs[di - 1]) : 0;
+  DR = { k: k, cards: cards, tops: tops, hs: hs, di: di, y0: e.clientY, sy0: sy, y: e.clientY, t: di, gap: gap, pid: e.pointerId };
+  card.classList.add('dragging'); cards.forEach(function (c, i) { if (i !== di) c.classList.add('shift'); });
+  try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  DR.iv = setInterval(function () { if (!DR) return; if (DR.y < 90) window.scrollBy(0, -14); else if (DR.y > window.innerHeight - 90) window.scrollBy(0, 14); drUpd(); }, 16);
+}, true);
+function drUpd() {
+  var D = DR; if (!D) return;
+  var dy = (D.y - D.y0) + (window.scrollY - D.sy0), c = D.cards[D.di];
+  c.style.transform = 'translateY(' + dy + 'px)';
+  var center = D.tops[D.di] + D.hs[D.di] / 2 + dy, t = 0;
+  D.cards.forEach(function (x, i) { if (i !== D.di && D.tops[i] + D.hs[i] / 2 < center) t++; });
+  D.t = t;
+  var sh = D.hs[D.di] + D.gap;
+  D.cards.forEach(function (x, j) {
+    if (j === D.di) return;
+    var m = 0; if (j > D.di && j <= t) m = -sh; else if (j < D.di && j >= t) m = sh;
+    x.style.transform = m ? 'translateY(' + m + 'px)' : '';
+  });
+}
+document.addEventListener('pointermove', function (e) { if (!DR) return; e.preventDefault(); DR.y = e.clientY; drUpd(); }, { passive: false });
+function drEnd(cancel) {
+  var D = DR; if (!D) return; DR = null; clearInterval(D.iv);
+  if (!cancel && D.t !== D.di) {
+    var arr = S.plan[D.k], it = arr.splice(D.di, 1)[0]; arr.splice(D.t, 0, it);
+    if (D.k === 'main') S.plan.need = topNeeds(needOf(S.plan.main));
+    KEEP = true; render();
+  } else { D.cards.forEach(function (c) { c.style.transform = ''; c.classList.remove('dragging', 'shift'); }); }
+}
+document.addEventListener('pointerup', function () { drEnd(false); });
+document.addEventListener('pointercancel', function () { drEnd(true); });
 applyTheme();
 render();
 (function () {
